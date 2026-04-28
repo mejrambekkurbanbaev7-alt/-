@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Гоночная игра</title>
+  <style>
+    body {
+      margin: 0;
+      background: #111;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+    #game {
+      position: relative;
+      width: 400px;
+      height: 600px;
+      background: #333;
+      overflow: hidden;
+      border: 3px solid #fff;
+    }
+    #car {
+      position: absolute;
+      width: 50px;
+      height: 100px;
+      background: red;
+      bottom: 20px;
+      left: 175px;
+    }
+    .obstacle {
+      position: absolute;
+      width: 50px;
+      height: 100px;
+      background: blue;
+      top: -120px;
+    }
+    #score {
+      margin-top: 10px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div>
+    <div id="game">
+      <div id="car"></div>
+    </div>
+    <div id="score">Очки: 0</div>
+  </div>
+
+  <script>
+    const game = document.getElementById('game');
+    const car = document.getElementById('car');
+    const scoreDisplay = document.getElementById('score');
+    let score = 0;
+    let carX = 175;
+
+    // Управление машинкой
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft' && carX > 0) {
+        carX -= 25;
+      }
+      if (e.key === 'ArrowRight' && carX < game.clientWidth - car.clientWidth) {
+        carX += 25;
+      }
+      car.style.left = carX + 'px';
+    });
+
+    // Создание препятствий
+    function createObstacle() {
+      const obstacle = document.createElement('div');
+      obstacle.classList.add('obstacle');
+      obstacle.style.left = Math.floor(Math.random() * (game.clientWidth - 50)) + 'px';
+      game.appendChild(obstacle);
+
+      let obstacleY = -120;
+      const move = setInterval(() => {
+        obstacleY += 5;
+        obstacle.style.top = obstacleY + 'px';
+
+        // Проверка столкновения
+        if (
+          obstacleY + 100 >= game.clientHeight - 20 &&
+          obstacleY <= game.clientHeight &&
+          parseInt(obstacle.style.left) < carX + 50 &&
+          parseInt(obstacle.style.left) + 50 > carX
+        ) {
+          alert('Игра окончена! Твои очки: ' + score);
+          window.location.reload();
+        }
+
+        // Удаление препятствия
+        if (obstacleY > game.clientHeight) {
+          clearInterval(move);
+          obstacle.remove();
+          score++;
+          scoreDisplay.textContent = 'Очки: ' + score;
+        }
+      }, 30);
+    }
+
+    setInterval(createObstacle, 2000);
+  </script>
+</body>
+</html>
